@@ -66,19 +66,60 @@ Vite serves `public/data/` live, so a browser reload picks up the refresh —
 no restart needed. Pass `--offline` to `ingest/build.py` directly (from
 `ingest/`) to rebuild from cache only, with no network calls at all.
 
-## The admin tools (local only)
+## The admin tools (LM Tools)
 
-`/admin/trades` and `/admin/drafts` (password `password123` — a casual gate,
-not real security) let you submit trades and draft results straight from the
-running site. **These only work while running `pnpm dev` locally** — they
-depend on a Vite dev-server middleware (`web/vite-plugins/admin-api.ts`) that
-shells out to Python, which doesn't exist in a static production build.
-Visiting those routes on the deployed site will load the page, but any
-submit action will fail — there is no backend to receive it. If that's ever
-wanted on the live site, it would need a real serverless function with its
-own secret-holding infrastructure (a GitHub token with repo-write access, at
-minimum) — treat this as a known limitation, not a bug, until/unless that's
-built.
+Behind a casual password gate (not real security).
+
+**Trade entry (`/admin/trades`) works on the live site.** It saves to
+`ingest/manual_trades.json` (trades plus the pick-holder ledger) as a commit
+through GitHub's API. It needs a fine-grained token for this repo only, with
+**Contents** and **Actions** read/write, pasted into the page; it stays in that
+browser. The site shows the trade after the next refresh, or press "Rebuild site
+now". Players only move once ESPN processes the trade; if it already has, tick
+"already processed in ESPN".
+
+**Still local only (`pnpm dev`):** draft results (`/admin/drafts`), pick
+reassignment (`/admin/picks`), draft order and data admin. They use a Vite
+dev-server middleware (`web/vite-plugins/admin-api.ts`) that runs Python.
+
+## How the live data refreshes
+
+`.github/workflows/refresh.yml` runs `build.py` in the cloud, commits changed
+data and triggers a deploy. It starts three ways:
+
+1. **cron-job.org heartbeat** (the main one): POST to
+   `https://api.github.com/repos/pitchafwa/the-winners-circle-hub/dispatches`
+   with body `{"event_type": "external-heartbeat"}` and headers `Authorization:
+   Bearer <token>`, `Accept: application/vnd.github+json`, `Content-Type:
+   application/json`. The token is fine-grained, this repo only, **Contents**
+   read/write (Actions permission alone returns 403). Set every 5 minutes, 9am
+   to 1am America/New_York, every day, August to February. Test run should
+   return `204`. It disables itself and emails after repeated failures.
+   `ingest/is_game_time.py` skips the work outside game windows.
+2. **GitHub cron:** per-game windows generated weekly by
+   `update-refresh-schedule.yml`, plus hourly Monday/Tuesday and 6-hourly
+   fallbacks. Best effort only.
+3. **Manual:** Actions tab, "Run workflow" (always runs for real).
+
+Repository secrets: `ESPN_S2`, `SWID`, `FANTASYPROS_API_KEY` (optional),
+`WORKFLOW_PAT`. Repository variable `SEASON` sets the season (defaults to 2026).
+
+Your local `ingest/.cache/` only updates when you build locally. To fetch the
+current season's raw data without rewriting site files, from `ingest/`:
+
+```bash
+uv run python -c "import fetch; fetch.fetch_season()"
+```
+
+A full local build rewrites `web/public/data/`; don't commit that output, it
+conflicts with the refresh bot.
+
+## Tests
+
+```bash
+cd ingest
+uv run pytest tests -q
+```
 
 ## Deploying
 
@@ -124,7 +165,10 @@ league-hub/
 │   ├── draft_order.py    rookie-draft pick-order projection
 │   ├── pick_tracking.py  traded future-pick resolution
 │   ├── valuation.py      external dynasty value lookup (draft grading)
-│   ├── trade_tool.py     backs /admin/trades
+│   ├── trade_tool.py     local pick reassignment (/admin/trades now saves via GitHub)
+│   ├── tiebreak.py       ESPN standings tiebreak, shared
+│   ├── future_strength.py  two-years-out draft pick estimate
+│   ├── is_game_time.py   game-window guard for the refresh heartbeat
 │   ├── draft_tool.py     backs /admin/drafts
 │   ├── build.py          entrypoint — writes web/public/data/
 │   ├── manual_draft/     hand-entered rookie drafts (dynasty league drafts by text)

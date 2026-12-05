@@ -1,0 +1,83 @@
+# League Hub — Decisions
+
+Choices made with Tommy and why. Written up 2026-12-05 from the 2026-09 to
+2026-11 sessions. How things work is in [`DATA.md`](DATA.md); what's still open
+is in [`BACKLOG.md`](BACKLOG.md).
+
+## Refreshing data
+
+- **An outside scheduler (cron-job.org) drives refreshes.** GitHub's own
+  `schedule:` trigger silently stopped firing several times in 2026 (offsetting
+  cron minutes helped but didn't fix it). Tommy wanted a fix needing no ongoing
+  manual work. cron-job.org was chosen over Google Cloud Scheduler (needs a
+  billing card) and Cloudflare cron (needs code, and ran late in reports).
+- **It's a dumb ping; the workflow decides.** It fires every 5 minutes on a
+  static window and sends `repository_dispatch` `external-heartbeat`.
+  `is_game_time.py` skips the real work outside games, so no second copy of the
+  NFL schedule has to be kept in sync on a third party. The guard fails open.
+- The year-round GitHub cron fallbacks use only a month check (September to
+  January), deliberately not the cached schedule, so they still work if that
+  data goes stale. Manual "Run workflow" always runs.
+- **No concurrency limit on `refresh.yml`** (Tommy: keep live updating fast even
+  if runs overlap). A very long game outside the window is accepted too.
+- Refresh windows running into NFL week 18 are fine.
+
+## Standings, seeding and badges
+
+- Standings follow ESPN's seeding. A points-for sort for tied records was built
+  and then reverted at Tommy's request.
+- One tiebreak implementation (`ingest/tiebreak.py`), matching ESPN's documented
+  order. Only the first rule (head-to-head) is visible in ESPN's API; the rest
+  assume the commissioner hasn't reordered them.
+- No matchup ties exist in this league: an exact score tie goes to the home team.
+- **"Clinches" means mathematically clinched**, never a probability threshold.
+  It under-claims when only points-for could settle a tie.
+- "Must Win" stays probability-based: it's fine as plain "really need it" wording.
+- Playoff-swing badges show from week 3.
+
+## Live projections
+
+- One shared model (`parse.best_live_estimate`) feeds both matchup cards and My
+  Team. Two separate copies had drifted and broke the fire/ice icons.
+
+## Draft pick values
+
+- Next year's picks are priced from the live season's simulated **draft slot**
+  (non-playoff teams first, then by playoff exit), not final standing.
+- Two years out uses a labeled estimate (`future_strength.py`): current roster
+  55%, dynasty roster 30%, next year's pick capital 15%, with a wide spread.
+  The weights are a judgment call.
+- The value column is LM Tools only. The already-drafted class is hidden by
+  default but kept, because knowing who had whose pick is useful.
+- Contend/rebuild uses the same pick values. Trade grades intentionally keep
+  historical values from the trade date.
+
+## Trade entry
+
+- Rebuilt to run on the live site with no LLM parsing; it commits only
+  `ingest/manual_trades.json` through GitHub with a token kept in the browser.
+  The old local flow rewrote dozens of data files and collided with the bot's
+  refresh commits.
+- Recording a trade never moves players; rosters come only from ESPN. The
+  "already processed in ESPN" switch lists players from the receiving team.
+- Tommy runs rebuilds manually or waits for the next refresh; that's fine.
+
+## Site
+
+- Dark mode reloads the page on toggle, because charts read colors once.
+- Accepted as is: the casual admin password gate, the Anthropic key kept in the
+  browser for the weekly-summary tool, modal and keyboard-sorting accessibility
+  gaps, and limited test coverage unless a fix is easy.
+
+## Lessons
+
+- The raw ESPN cache (`ingest/.cache/`) is per machine and gitignored. The
+  laptop's copy goes stale while the cloud keeps refreshing.
+- Don't commit data rebuilt locally; it conflicts with the bot. Discard it
+  (after checking `git status`) or let the refresh workflow produce it.
+- A weekly workflow with no commits isn't necessarily broken: check its run
+  history first.
+- `injuryStatus` in cached box scores reflects when the file was pulled, not
+  necessarily that week, and ESPN zeroes the projection of a ruled-out player.
+- Tommy likes audits as numbered lists to approve item by item, and to see
+  numbers before a new analysis is built into the site.

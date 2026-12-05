@@ -3,6 +3,94 @@
 Ideas parked for later. Nothing here gets built until Tommy says which ones
 to pull off this list. Roughly grouped; not priority-ordered.
 
+Decisions and their reasons live in [`DECISIONS.md`](DECISIONS.md).
+
+## Open items from the 2026-09/11 sessions (written up 2026-12-05)
+
+### Injury burden per team (explored 2026-11, NOT approved to build yet)
+
+Tommy asked whether we can measure points / expected wins each team has lost
+to injuries, so that two hurt bench players read as a small burden and a
+superstar missing three games reads as a big one. Numbers were run first
+("before we implement anything"); no build go-ahead has been given.
+
+Tommy's requirements:
+- Bye weeks are disregarded entirely, never counted as injury.
+- Past seasons: healthy scratches and suspensions counting as absences is fine.
+- Current and future seasons: use actual injury status, since the site pulls
+  data often right up to kickoff.
+- Prefer ESPN projections (not average actual points) as the expected value,
+  to damp outliers.
+
+Method tested (the throwaway scripts were in a temp folder and are gone):
+- A missed game = actual 0, projection zero/empty, and not that NFL team's bye
+  (ESPN zeroes the projection of a ruled-out player).
+- Baseline = mean of the player's own positive projections that season
+  (needs at least 2 such weeks).
+- Weekly burden = `metrics.best_lineup` with absent players at baseline (IR
+  included) minus `best_lineup` of the non-IR roster's actual points.
+- Expected wins lost = change in `normal_cdf((score - opp) / WIN_PROB_SIGMA)`
+  when those points are added to the real score; also count losses that flip.
+- Per player: swap only that player back in. These pieces can sum to more than
+  the team total when two starters are out the same week.
+
+Proposed, not yet agreed:
+- For real status going forward: a small committed per-week ledger (status and
+  last non-zero projection per rostered player, locked at kickoff, like the
+  pregame projection pin). Weeks before it exists, and past seasons, use the
+  missed-game method.
+- Per-season JSON, shown on the League page with a per-team drill-down.
+  Public vs LM Tools only: unanswered.
+
+Gaps to solve: players hurt since week 1 have no baseline (idea: use last
+season's); bye weeks are only on file for 2025 and 2026 (idea: infer a bye when
+every rostered player from that NFL team has no stat line); Questionable players
+who play hurt aren't counted.
+
+2026 results through week 9 (points lost / expected wins lost): Fox5 Pitts
+119/0.76, anthone's Astounding Team 100/0.53, Chasin Jeremiah Smith 72/0.59,
+Daevion's Daring Team 64/0.61, Brandon's Best Team 63/0.50, Remember the Process
+53/0.50, HitMob Ent. 32/0.21, Rodger Goodell Jr. 25/0.18, Fresh Prince of
+Bel-Air 22/0.19, iH8 Fantasy 13/0.09.
+
+### Known bug / limitation: deleting a re-traded pick (found by reading the code)
+
+The pick ledger keeps only the current holder. If a pick moves A→B in one trade
+and B→C in a later one, deleting the LATER trade on `/admin/trades` removes the
+ledger entry, so the pick snaps back to its original owner instead of B.
+Deleting the earlier trade changes nothing in the ledger
+(`web/src/lib/githubTrades.ts: deleteTrade`).
+
+### Waiting on a check
+
+- `update-refresh-schedule.yml` runs weekly and succeeds (seen through
+  2026-11-30) but has never had a change to commit, so its push with
+  `WORKFLOW_PAT` is untested. On 2026-12-05 ESPN still showed 24 games with no
+  kickoff time (4 in week 16, 4 in week 17, 16 in week 18). The first bot commit
+  titled "Update refresh schedule ..." should appear when those are set; if it
+  doesn't, check that workflow.
+- Tokens that expire (dates unknown): the fine-grained token saved in the
+  browser for trade entry, and the one in cron-job.org's request header.
+- Season rollover for 2027: set the `SEASON` repository variable; check
+  `config.py`'s default and the cron-job.org job (set to August through February).
+- Local branch `backup/local-trades-2026-10-06` holds trades Tommy planned to
+  re-enter with the new page. Delete once Tommy agrees it isn't needed.
+
+### Offered or asked, never answered (ideas, not approved)
+
+- Standalone projected-standings view in LM Tools. Tommy asked to see projected
+  standings and keep them "for myself as LM tools info"; what got built is the
+  draft-slot projection behind Pick Futures values.
+- Move "reassign a pick" (and the draft-result, draft-order and data admin
+  pages) to save through GitHub like trade entry; they still need `pnpm dev`.
+- "Days leading up to the next week" content (matchup previews, key matchups,
+  players to watch) and where it should live. Brainstorm only.
+- If the "Huge Swing" / "Playoff Stakes" badges feel too frequent, raise their
+  thresholds rather than the start week.
+- Simulated championship game: an exact score tie goes to the first team listed,
+  not strictly the home team (no practical effect on odds).
+- Tune `future_strength.py` weights (two-years-out pick values) if any look off.
+
 ## IN PROGRESS: build our own live in-game scoring + projection (2026-09-13)
 
 Tommy noticed ESPN's iPhone app shows a real live-recalculating

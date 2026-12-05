@@ -15,3 +15,6 @@ web/dist/
 # OS
 .DS_Store
 Thumbs.db
+
+# Claude Code private permissions
+.claude/settings.local.json

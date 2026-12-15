@@ -176,6 +176,8 @@ on:
     - cron: "3-59/5 1-5 25 12 *"  # Thu 2026-12-24 ET games
     - cron: "3-59/5 18-23 25 12 *"  # Fri 2026-12-25 ET games
     - cron: "3-59/5 0-5 26 12 *"  # Fri 2026-12-25 ET games
+    - cron: "3-59/5 21-23 26 12 *"  # Sat 2026-12-26 ET games
+    - cron: "3-59/5 0-5 27 12 *"  # Sat 2026-12-26 ET games
     - cron: "3-59/5 18-23 27 12 *"  # Sun 2026-12-27 ET games
     - cron: "3-59/5 0-5 28 12 *"  # Sun 2026-12-27 ET games
     - cron: "3-59/5 1-5 29 12 *"  # Mon 2026-12-28 ET games
@@ -184,7 +186,7 @@ on:
     - cron: "3-59/5 0-5 4 1 *"  # Sun 2027-01-03 ET games
     - cron: "3-59/5 1-5 5 1 *"  # Mon 2027-01-04 ET games
     # END GENERATED SCHEDULE
-    # (24 game(s) still startTimeTBD as of 2026-09-18 — picked up automatically once the weekly regenerate job sees a real kickoff time for them. Every-6h fallback above covers them until then.)
+    # (20 game(s) still startTimeTBD as of 2026-12-15 — picked up automatically once the weekly regenerate job sees a real kickoff time for them. Every-6h fallback above covers them until then.)
 
 permissions:
   contents: write  # also what the "Trigger deploy" step's repository_dispatch call needs

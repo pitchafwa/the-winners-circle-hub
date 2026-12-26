@@ -1295,28 +1295,12 @@
   ],
   "pick_ownership": [
     {
-      "season": 2027,
-      "round": 2,
-      "original_team_id": 7,
-      "owned_by_team_id": 10,
-      "via": "traded 2026-08-08",
-      "trade_id": "dece7c8b"
-    },
-    {
       "season": 2026,
       "round": 1,
       "original_team_id": 9,
       "owned_by_team_id": 4,
       "via": "traded 2026-08-08",
       "trade_id": "4bcb83e5"
-    },
-    {
-      "season": 2027,
-      "round": 2,
-      "original_team_id": 9,
-      "owned_by_team_id": 3,
-      "via": "traded 2026-09-04",
-      "trade_id": "78478a16"
     },
     {
       "season": 2026,
@@ -1328,13 +1312,6 @@
     },
     {
       "season": 2026,
-      "round": 1,
-      "original_team_id": 7,
-      "owned_by_team_id": 5,
-      "via": "traded 2025-11-25"
-    },
-    {
-      "season": 2027,
       "round": 1,
       "original_team_id": 7,
       "owned_by_team_id": 5,
@@ -1458,14 +1435,6 @@
       "trade_id": "0992b901"
     },
     {
-      "season": 2027,
-      "round": 2,
-      "original_team_id": 8,
-      "owned_by_team_id": 10,
-      "via": "traded 2025-10-03",
-      "trade_id": "b83da3a7"
-    },
-    {
       "season": 2026,
       "round": 2,
       "original_team_id": 8,
@@ -1496,14 +1465,6 @@
       "via": "manually reassigned"
     },
     {
-      "season": 2027,
-      "round": 1,
-      "original_team_id": 9,
-      "owned_by_team_id": 5,
-      "via": "traded 2026-10-06",
-      "trade_id": "659687e1"
-    },
-    {
       "season": 2026,
       "round": 3,
       "original_team_id": 10,
@@ -1515,28 +1476,6 @@
       "round": 3,
       "original_team_id": 4,
       "owned_by_team_id": 2,
-      "via": "manually reassigned"
-    },
-    {
-      "season": 2027,
-      "round": 3,
-      "original_team_id": 5,
-      "owned_by_team_id": 3,
-      "via": "traded 2026-09-04",
-      "trade_id": "78478a16"
-    },
-    {
-      "season": 2027,
-      "round": 2,
-      "original_team_id": 2,
-      "owned_by_team_id": 10,
-      "via": "manually reassigned"
-    },
-    {
-      "season": 2027,
-      "round": 3,
-      "original_team_id": 9,
-      "owned_by_team_id": 10,
       "via": "manually reassigned"
     },
     {
@@ -1556,26 +1495,10 @@
       "trade_id": "2bb907f2"
     },
     {
-      "season": 2027,
-      "round": 1,
-      "original_team_id": 8,
-      "owned_by_team_id": 5,
-      "via": "traded 2026-11-16",
-      "trade_id": "2dba057d"
-    },
-    {
       "season": 2026,
       "round": 3,
       "original_team_id": 1,
       "owned_by_team_id": 8,
-      "via": "traded 2026-08-26",
-      "trade_id": "344db5d0"
-    },
-    {
-      "season": 2027,
-      "round": 3,
-      "original_team_id": 8,
-      "owned_by_team_id": 1,
       "via": "traded 2026-08-26",
       "trade_id": "344db5d0"
     },
@@ -1589,11 +1512,81 @@
     },
     {
       "season": 2027,
+      "round": 1,
+      "original_team_id": 4,
+      "owned_by_team_id": 5,
+      "via": "traded 2026-11-24",
+      "trade_id": "8188b3cc"
+    },
+    {
+      "season": 2027,
+      "round": 1,
+      "original_team_id": 6,
+      "owned_by_team_id": 5,
+      "via": "traded 2026-10-07",
+      "trade_id": "4bf3fc8c"
+    },
+    {
+      "season": 2027,
+      "round": 1,
+      "original_team_id": 7,
+      "owned_by_team_id": 5,
+      "via": "traded 2025-11-25"
+    },
+    {
+      "season": 2027,
+      "round": 1,
+      "original_team_id": 8,
+      "owned_by_team_id": 5,
+      "via": "traded 2026-11-16",
+      "trade_id": "2dba057d"
+    },
+    {
+      "season": 2027,
+      "round": 1,
+      "original_team_id": 9,
+      "owned_by_team_id": 5,
+      "via": "traded 2026-10-06",
+      "trade_id": "659687e1"
+    },
+    {
+      "season": 2027,
+      "round": 2,
+      "original_team_id": 2,
+      "owned_by_team_id": 10,
+      "via": "manually reassigned"
+    },
+    {
+      "season": 2027,
       "round": 2,
       "original_team_id": 4,
       "owned_by_team_id": 6,
       "via": "traded 2026-10-07",
       "trade_id": "4bf3fc8c"
+    },
+    {
+      "season": 2027,
+      "round": 2,
+      "original_team_id": 7,
+      "owned_by_team_id": 10,
+      "via": "traded 2026-08-08",
+      "trade_id": "dece7c8b"
+    },
+    {
+      "season": 2027,
+      "round": 2,
+      "original_team_id": 8,
+      "owned_by_team_id": 10,
+      "via": "traded 2025-10-03",
+      "trade_id": "b83da3a7"
+    },
+    {
+      "season": 2027,
+      "round": 2,
+      "original_team_id": 9,
+      "owned_by_team_id": 3,
+      "via": "traded 2026-09-04",
+      "trade_id": "78478a16"
     },
     {
       "season": 2027,
@@ -1613,11 +1606,34 @@
     },
     {
       "season": 2027,
-      "round": 1,
-      "original_team_id": 6,
+      "round": 3,
+      "original_team_id": 5,
+      "owned_by_team_id": 3,
+      "via": "traded 2026-09-04",
+      "trade_id": "78478a16"
+    },
+    {
+      "season": 2027,
+      "round": 3,
+      "original_team_id": 8,
+      "owned_by_team_id": 1,
+      "via": "traded 2026-08-26",
+      "trade_id": "344db5d0"
+    },
+    {
+      "season": 2027,
+      "round": 3,
+      "original_team_id": 9,
+      "owned_by_team_id": 10,
+      "via": "manually reassigned"
+    },
+    {
+      "season": 2028,
+      "round": 2,
+      "original_team_id": 4,
       "owned_by_team_id": 5,
-      "via": "traded 2026-10-07",
-      "trade_id": "4bf3fc8c"
+      "via": "traded 2026-11-24",
+      "trade_id": "8188b3cc"
     },
     {
       "season": 2028,
@@ -1626,22 +1642,6 @@
       "owned_by_team_id": 10,
       "via": "traded 2026-10-15",
       "trade_id": "4dd27676"
-    },
-    {
-      "season": 2027,
-      "round": 1,
-      "original_team_id": 4,
-      "owned_by_team_id": 5,
-      "via": "traded 2026-11-24",
-      "trade_id": "8188b3cc"
-    },
-    {
-      "season": 2028,
-      "round": 2,
-      "original_team_id": 4,
-      "owned_by_team_id": 5,
-      "via": "traded 2026-11-24",
-      "trade_id": "8188b3cc"
     }
   ]
 }

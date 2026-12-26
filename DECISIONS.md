@@ -54,6 +54,11 @@ is in [`BACKLOG.md`](BACKLOG.md).
 
 ## Trade entry
 
+- **Since 2026-12-26, trades and pick changes come only from the TWC App**
+  (`ingest/twc_feed.py`). Hand entry is off, so there is one official record.
+  The old pages (`TradeEntryPage`, `PickAdminPage`, `lib/githubTrades.ts`) are
+  kept but not linked. The notes below describe that older flow.
+
 - Rebuilt to run on the live site with no LLM parsing; it commits only
   `ingest/manual_trades.json` through GitHub with a token kept in the browser.
   The old local flow rewrote dozens of data files and collided with the bot's

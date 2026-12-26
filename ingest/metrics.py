@@ -1506,7 +1506,7 @@ def _manual_trades(league: LeagueData, started: dict[tuple[int, int], dict[int, 
             if "pick" in a:
                 picks.append({"pick": a["pick"], "from_team_id": a["from"], "to_team_id": a["to"]})
                 continue
-            pid = by_name.get(_normalize_name(a["player"]))
+            pid = a.get("player_id") or by_name.get(_normalize_name(a["player"]))
             if pid is None:
                 raise ValueError(
                     f"manual_trades.json: unmatched player name '{a['player']}' "

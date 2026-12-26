@@ -463,9 +463,9 @@ showing up twice, and ESPN's trade events carry weaker player-name data
 than manual entry (a player who hasn't appeared in a completed box score
 yet has nothing to resolve his name against on the ESPN side, and rendered
 as a bare `Player 1234567`). Every trade, however it's actually executed
-in the league, is entered by hand via `ingest/manual_trades.json` — see
-that file's `_readme` for the format, or `/admin/trades` in the running app
-for the paste-and-parse submission tool. An unmatched player name fails
+in the league, is entered in the TWC App and synced into
+`ingest/manual_trades.json` by `ingest/twc_feed.py`, with ESPN player ids (see
+that file's `_readme` for the older hand-entered format). For older trades, an unmatched player name fails
 the build loudly rather than silently dropping the trade.
 
 `pick_ownership[]`: current holder of every traded future pick, plus where it

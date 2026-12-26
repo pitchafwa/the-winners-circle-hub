@@ -44,12 +44,10 @@ const NAV_TAIL = [
 // right of this row instead of stacking a 4th/5th/6th item into one long
 // list, per Tommy's ask.
 const LM_TOOLS_ITEMS: DropdownEntry[] = [
-  { to: "/admin/trades", label: "Trades" },
   {
     label: "Draft Tools",
     children: [
       { to: "/admin/drafts", label: "Draft Entry" },
-      { to: "/admin/picks", label: "Pick Reassignment" },
       { to: "/admin/draft-order", label: "Draft Order" },
     ],
   },

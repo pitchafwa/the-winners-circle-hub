@@ -167,7 +167,7 @@ def grade_trades(valuation_updated_at: str | None, stints: list[dict] | None = N
         for a in t.get("assets", []):
             if "player" in a:
                 norm = parse._normalize_name(a["player"])
-                pid = by_name.get(norm)
+                pid = a.get("player_id") or by_name.get(norm)
                 value = ktc_history.value_on_date(a["player"], trade_date) if trade_date else None
                 value_source = "historical" if value is not None else "unavailable"
                 if value is None and dynasty_values and norm in dynasty_values:

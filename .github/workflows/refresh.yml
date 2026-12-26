@@ -302,7 +302,8 @@ jobs:
             month=$(date -u +%-m)
             case "$month" in
               9|10|11|12|1) echo "run=true" >> "$GITHUB_OUTPUT" ;;
-              *) echo "run=false" >> "$GITHUB_OUTPUT" ;;
+              # Offseason: only when the TWC App has a new trade or pick change
+              *) if python twc_feed.py --check; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "run=false" >> "$GITHUB_OUTPUT"; fi ;;
             esac
           fi
 
@@ -359,7 +360,7 @@ jobs:
         run: |
           git config user.name "league-hub-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add web/public/data
+          git add web/public/data ingest/manual_trades.json
           if git diff --cached --quiet; then
             echo "No data changes."
             echo "changed=false" >> "$GITHUB_OUTPUT"

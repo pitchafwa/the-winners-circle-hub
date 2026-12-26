@@ -2,9 +2,7 @@ import { Link } from "react-router-dom";
 import PasswordGate from "../components/PasswordGate";
 
 const TOOLS = [
-  { to: "/admin/trades", label: "Trades", desc: "Submit and manage trades" },
   { to: "/admin/drafts", label: "Draft Entry", desc: "Enter a season's rookie draft" },
-  { to: "/admin/picks", label: "Pick Reassignment", desc: "Fix who holds a future pick, no trade record" },
   { to: "/admin/draft-order", label: "Draft Order", desc: "Override next year's projected draft order" },
   { to: "/admin/trade-analyzer", label: "Trade Analyzer", desc: "What-if a trade against contending/rebuilding value and positional strength" },
   { to: "/admin/buy-low", label: "Buy-Low Targets", desc: "Strong dynasty value, recent production down hard" },

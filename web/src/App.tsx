@@ -18,9 +18,7 @@ import TradeAnalyzerPage from "./pages/TradeAnalyzerPage";
 import BuyLowPage from "./pages/BuyLowPage";
 import PositionalStrengthPage from "./pages/PositionalStrengthPage";
 import TradePartnersPage from "./pages/TradePartnersPage";
-import TradeEntryPage from "./pages/TradeEntryPage";
 import DraftAdminPage from "./pages/DraftAdminPage";
-import PickAdminPage from "./pages/PickAdminPage";
 import DraftOrderAdminPage from "./pages/DraftOrderAdminPage";
 import WeeklySummaryAdminPage from "./pages/WeeklySummaryAdminPage";
 import DataAdminPage from "./pages/DataAdminPage";
@@ -48,9 +46,7 @@ export default function App() {
           <Route path="admin/buy-low" element={<BuyLowPage />} />
           <Route path="admin/positions" element={<PositionalStrengthPage />} />
           <Route path="admin/trade-partners" element={<TradePartnersPage />} />
-          <Route path="admin/trades" element={<TradeEntryPage />} />
           <Route path="admin/drafts" element={<DraftAdminPage />} />
-          <Route path="admin/picks" element={<PickAdminPage />} />
           <Route path="admin/draft-order" element={<DraftOrderAdminPage />} />
           <Route path="admin/weekly-summary" element={<WeeklySummaryAdminPage />} />
           <Route path="admin/data" element={<DataAdminPage />} />

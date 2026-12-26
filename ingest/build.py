@@ -1149,6 +1149,9 @@ def main():
 
     if not args.offline:
         import fetch
+        import twc_feed
+        if twc_feed.sync():
+            print("New trades or picks from the TWC App.")
         print(f"Fetching season {config.SEASON}...")
         league = None
         try:

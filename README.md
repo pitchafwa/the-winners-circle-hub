@@ -70,16 +70,14 @@ no restart needed. Pass `--offline` to `ingest/build.py` directly (from
 
 Behind a casual password gate (not real security).
 
-**Trade entry (`/admin/trades`) works on the live site.** It saves to
-`ingest/manual_trades.json` (trades plus the pick-holder ledger) as a commit
-through GitHub's API. It needs a fine-grained token for this repo only, with
-**Contents** and **Actions** read/write, pasted into the page; it stays in that
-browser. The site shows the trade after the next refresh, or press "Rebuild site
-now". Players only move once ESPN processes the trade; if it already has, tick
-"already processed in ESPN".
+**Trades and future picks come from the TWC App** (`twc-app.tommy-valtin.workers.dev`),
+the league's official record. Each refresh, `ingest/twc_feed.py` writes its
+trades (ids `twc-<n>`) and pick holders into `ingest/manual_trades.json`. Trades
+entered here before the switch stay in that file. If the TWC App can't be
+reached, the last copy stays. In the offseason, the six-hourly refresh runs only
+when the TWC App has something new.
 
-**Still local only (`pnpm dev`):** draft results (`/admin/drafts`), pick
-reassignment (`/admin/picks`), draft order and data admin. They use a Vite
+**Still local only (`pnpm dev`):** draft results (`/admin/drafts`), draft order and data admin. They use a Vite
 dev-server middleware (`web/vite-plugins/admin-api.ts`) that runs Python.
 
 ## How the live data refreshes

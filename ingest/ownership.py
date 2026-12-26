@@ -55,7 +55,7 @@ def _season_context(season: int, all_trades: list[dict]):
         for a in t.get("assets", []):
             if "player" not in a:
                 continue
-            pid = by_name.get(parse._normalize_name(a["player"]))
+            pid = a.get("player_id") or by_name.get(parse._normalize_name(a["player"]))
             if pid is None:
                 continue  # unmatched names already fail the build loudly elsewhere
             trade_moves.append({"week": week, "player_id": pid, "from": a["from"], "to": a["to"]})

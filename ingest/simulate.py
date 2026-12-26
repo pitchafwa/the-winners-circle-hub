@@ -41,6 +41,7 @@ from collections import defaultdict
 
 import numpy as np
 
+from draft_order import record_order
 from metrics import current_records, current_tiebreak_extras, normal_cdf, power_score_1_100, redraft_lineup_value, WIN_PROB_SIGMA
 from tiebreak import division_pct, h2h_top, games_between, order_by_espn_rules
 from parse import (
@@ -407,50 +408,15 @@ def _division_bracket(seeded3: list[int], playoff_game) -> tuple[int, int, int]:
     return champ, r1_loser, final_loser
 
 
-def _nonplayoff_draft_order(ids: list[int], wins: dict, h2h: dict) -> list[int]:
-    """Worst-to-best (drafts first to last) among non-playoff teams, per
-    the league's real rule (draft_order.py: wins, then head-to-head — NOT
-    the fuller PF/intradivisional/PA tiebreak `tiebreak.py` uses for
-    standings, since this is deliberately matching the actual applied
-    draft-order rule, not the seeding rule). A deterministic team_id
-    fallback breaks any tie draft_order.py itself would leave to set-
-    iteration order — fine for a real one-time computation, not fine for
-    10,000 draws that need a well-defined answer every time."""
-    import functools
-
-    def cmp(a, b):
-        wa, wb = wins.get(a, 0.0), wins.get(b, 0.0)
-        if wa != wb:
-            return -1 if wa < wb else 1
-        aw, bw = h2h.get((a, b), 0), h2h.get((b, a), 0)
-        if aw != bw:
-            return -1 if aw < bw else 1
-        return -1 if a < b else (1 if a > b else 0)
-
-    return sorted(ids, key=functools.cmp_to_key(cmp))
-
-
-def _draft_order_for_draw(team_ids: list[int], field: list[int], full_order: list[int],
-                          wins: dict, h2h: dict, r1_losers: list[int], divfinal_losers: list[int],
+def _draft_order_for_draw(team_ids: list[int], field: list[int], wins: dict, h2h: dict, pf: dict,
+                          r1_losers: list[int], divfinal_losers: list[int],
                           runner_up: int, champ: int) -> list[int]:
-    """Full draft order for ONE simulated season (pick 1 first = worst),
-    replicating draft_order.compute_draft_order's real two-tier rule:
-    non-playoff teams first (worst record), then playoff teams in reverse
-    order of how far they got. Within a tied bracket-exit round (the 2
-    round-1 losers, or the 2 division-final losers), the team with the
-    worse REGULAR-SEASON finish drafts first — not in draft_order.py
-    itself (which only ever runs once, post-season, off real final_rank
-    that already has no ties left to break), but a reasonable, needed
-    call for a draw that has to produce a well-defined full order."""
-    def tier_order(tier: list[int]) -> list[int]:
-        return sorted(tier, key=lambda t: -full_order.index(t))
-
-    non_playoff = [t for t in team_ids if t not in field]
-    return (
-        _nonplayoff_draft_order(non_playoff, wins, h2h)
-        + tier_order(r1_losers) + tier_order(divfinal_losers)
-        + [runner_up, champ]
-    )
+    """Full draft order for ONE simulated season (pick 1 first), by the same
+    rule as draft_order.compute_draft_order: non-playoff teams, then playoff
+    teams by the round they went out in, champion last; each group by
+    draft_order.record_order."""
+    groups = [[t for t in team_ids if t not in field], r1_losers, divfinal_losers, [runner_up], [champ]]
+    return [t for g in groups for t in record_order(g, wins, h2h, pf)]
 
 
 def run(league: LeagueData, history: LeagueData | None = None,
@@ -563,7 +529,7 @@ def run(league: LeagueData, history: LeagueData | None = None,
                 r1_losers = [b[1] for b in bracket]
                 divfinal_losers = [b[2] for b in bracket]
                 draft_order_draw = _draft_order_for_draw(
-                    team_ids, field, full_order, wins, h2h, r1_losers, divfinal_losers, runner_up, champ)
+                    team_ids, field, wins, h2h, pf, r1_losers, divfinal_losers, runner_up, champ)
                 for slot, t in enumerate(draft_order_draw, start=1):
                     draft_slot[t][slot] += 1
         else:

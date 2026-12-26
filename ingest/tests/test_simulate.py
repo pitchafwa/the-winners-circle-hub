@@ -150,7 +150,7 @@ class TestClinch:
 
 
 class TestDraftOrder:
-    """simulate._draft_order_for_draw / _division_bracket / _nonplayoff_draft_order —
+    """simulate._draft_order_for_draw / _division_bracket / draft_order.record_order —
     the projected-pick-order model (added 2026-09-30, feeds pick_futures.json's
     expected-value pricing of an unresolved future pick)."""
 
@@ -163,13 +163,16 @@ class TestDraftOrder:
         assert r1_loser == 1       # 3-seed (team 1) loses the 2-vs-3 game
         assert final_loser == 2    # 2-seed (team 2) loses the division final
 
-    def test_nonplayoff_order_matches_real_draft_order_rule(self):
-        # Mirrors draft_order.py's own cmp_key exactly: wins ascending,
-        # then head-to-head (the team that lost the series is worse).
-        from simulate import _nonplayoff_draft_order
+    def test_record_order_ties_go_to_head_to_head_then_fewest_points(self):
+        from draft_order import record_order
         wins = {1: 3.0, 2: 3.0, 3: 5.0}
-        h2h = {(1, 2): 0, (2, 1): 1}  # 2 beat 1 -> 1 is worse, drafts first
-        assert _nonplayoff_draft_order([1, 2, 3], wins, h2h) == [1, 2, 3]
+        pf = {1: 900.0, 2: 800.0, 3: 700.0}
+        # 2 beat 1, so 1 picks first although it scored more
+        assert record_order([1, 2, 3], wins, {(2, 1): 1}, pf) == [1, 2, 3]
+        # split series: fewest points picks first
+        assert record_order([1, 2, 3], wins, {(2, 1): 1, (1, 2): 1}, pf) == [2, 1, 3]
+        # uneven schedule among the tied three: head-to-head is skipped
+        assert record_order([1, 2, 3], {1: 3, 2: 3, 3: 3}, {(2, 1): 1}, pf) == [3, 2, 1]
 
     def test_full_draft_order_matches_draft_order_py_on_a_real_shape(self):
         # Build a completed-season LeagueData matching draft_order.py's own
@@ -187,7 +190,7 @@ class TestDraftOrder:
         #          div B (6,7,8) -> champ 6, r1_loser 8, divfinal_loser 7
         # Final: 1 beats 6 -> champ=1, runner_up=6
         order = _draft_order_for_draw(
-            team_ids, field, full_order, wins, h2h,
+            team_ids, field, wins, h2h, {},
             r1_losers=[3, 8], divfinal_losers=[2, 7], runner_up=6, champ=1,
         )
         non_playoff = [10, 5, 9, 4]  # worst-to-best by wins (full_order-consistent)

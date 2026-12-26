@@ -52,6 +52,15 @@ is in [`BACKLOG.md`](BACKLOG.md).
 - Contend/rebuild uses the same pick values. Trade grades intentionally keep
   historical values from the trade date.
 
+## Draft order
+
+- Missed the playoffs first (worst record, then head-to-head, then fewest
+  points), then playoff teams by the round they went out in, champion last;
+  same round goes by that same record order. ESPN's final rank is not used: it
+  counts the 3rd and 5th place games, which don't count here (2026-12-26).
+- One implementation (`draft_order.record_order`), used by the real order and
+  the simulated one.
+
 ## Trade entry
 
 - **Since 2026-12-26, trades and pick changes come only from the TWC App**

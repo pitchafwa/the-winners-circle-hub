@@ -475,8 +475,9 @@ status ("unresolved"|"projected"|"resolved"), overall_pick, player_id,
 player_name}`. `unresolved` = the target season isn't final yet, so its draft
 order can't be known. `projected` = the target season is final, so the exact
 slot is known (via `ingest/draft_order.py`'s confirmed rule: non-playoff
-teams draft first by reverse record + H2H tiebreak, then playoff teams in
-reverse order of bracket finish) — but that season's actual draft hasn't
+teams draft first, worst record first, then head-to-head, then fewest points;
+then playoff teams by the round they went out in, champion last, same-round
+teams by that same record order) — but that season's actual draft hasn't
 been entered yet. `resolved` = that season's manual draft file exists and
 the exact player is known, matched by (round, round_pick) alone regardless
 of team, since the draft file already reflects every trade correctly.
@@ -1523,7 +1524,7 @@ own `teams[]`, alongside `seed_dist`): `{"1": pct, "2": pct, ..., str(team_count
 draft slot next spring, not final regular-season rank (`seed_dist`'s
 own meaning) — these can genuinely differ a lot, since draft order is
 NOT just reverse standings: non-playoff teams draft first worst-record-
-first, then playoff teams draft in reverse order of how far they got
+first, then playoff teams draft by the round they went out in
 (`ingest/draft_order.py`'s real, league-stated rule — replicated per
 simulated draw here, including the full bracket's exit round, not just
 who wins it). `null` for the generalized non-2x3-division bracket

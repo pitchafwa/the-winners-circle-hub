@@ -1489,9 +1489,9 @@ def _manual_trades(league: LeagueData, started: dict[tuple[int, int], dict[int, 
     with open(path, encoding="utf-8") as f:
         manual = _json.load(f)
 
-    from parse import _normalize_name, global_player_names, roster_player_names
+    from parse import _normalize_name, global_player_names, merge_names, roster_player_names
 
-    all_names = {**global_player_names(), **roster_player_names(league.season), **player_names(league)}
+    all_names = merge_names(global_player_names(), roster_player_names(league.season), player_names(league))
     by_name = {_normalize_name(n): pid for pid, n in all_names.items()}
 
     out = []

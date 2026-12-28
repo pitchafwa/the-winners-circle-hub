@@ -72,7 +72,7 @@ def _load_and_persist_ids() -> dict:
 
 
 def _current_names(season: int) -> dict[int, str]:
-    return {**parse.global_player_names(), **parse.roster_player_names(season)}
+    return parse.merge_names(parse.global_player_names(), parse.roster_player_names(season))
 
 
 def cmd_resolve(payload: dict) -> dict:

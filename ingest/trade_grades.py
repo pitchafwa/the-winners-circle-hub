@@ -142,13 +142,12 @@ def grade_trades(valuation_updated_at: str | None, stints: list[dict] | None = N
 
     def names_for(season: int) -> dict[int, str]:
         if season not in names_cache:
-            names: dict[int, str] = dict(parse.global_player_names())
-            names.update(parse.roster_player_names(season))
             try:
-                names.update(metrics.player_names(parse.load_league(season)))
+                lineup_names = metrics.player_names(parse.load_league(season))
             except FileNotFoundError:
-                pass
-            names_cache[season] = names
+                lineup_names = {}
+            names_cache[season] = parse.merge_names(
+                parse.global_player_names(), parse.roster_player_names(season), lineup_names)
         return names_cache[season]
 
     out = []

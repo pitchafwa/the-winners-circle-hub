@@ -154,6 +154,7 @@
         },
         {
           "player": "Justin Jefferson",
+          "player_id": 4262921,
           "from": 5,
           "to": 7,
           "value": 7588
@@ -752,6 +753,7 @@
       "assets": [
         {
           "player": "Justin Jefferson",
+          "player_id": 4262921,
           "from": 7,
           "to": 10,
           "value": 7588

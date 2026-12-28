@@ -307,6 +307,21 @@ def team_key_index(teams: dict[int, "TeamInfo"]) -> dict[str, int]:
     return by_key
 
 
+def merge_names(*sources: dict[int, str]) -> dict[int, str]:
+    """Merge id -> name maps, weakest source first (NFL-wide list, then this
+    league's rosters, then its lineups). A later source's ids also move to
+    the end, so a name -> id index built from the result picks the player
+    who was actually in this league over a namesake. A plain {**a, **b}
+    keeps an id at its first position and lets the namesake win (Justin
+    Jefferson the receiver lost to a linebacker of the same name)."""
+    merged: dict[int, str] = {}
+    for names in sources:
+        for pid, name in names.items():
+            merged.pop(pid, None)
+            merged[pid] = name
+    return merged
+
+
 def player_key_index(names: dict[int, str]) -> dict[str, int]:
     """normalized player name -> player_id."""
     return {_normalize_name(n): pid for pid, n in names.items()}

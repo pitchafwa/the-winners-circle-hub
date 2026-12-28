@@ -141,7 +141,7 @@ def resolve(year: int, round_: int, original_team_id: int, current_owner_id: int
         except FileNotFoundError:
             year_teams = parse.load_league(config.SEASON).teams
 
-    names = {**parse.global_player_names(), **parse.roster_player_names(year)}
+    names = parse.merge_names(parse.global_player_names(), parse.roster_player_names(year))
     picks, _problems = parse.load_manual_draft(year, year_teams, names)
     for p in picks:
         if p["round"] == round_ and p["round_pick"] == slot_in_round:

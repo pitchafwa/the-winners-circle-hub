@@ -95,3 +95,8 @@ is in [`BACKLOG.md`](BACKLOG.md).
   necessarily that week, and ESPN zeroes the projection of a ruled-out player.
 - Tommy likes audits as numbered lists to approve item by item, and to see
   numbers before a new analysis is built into the site.
+- A hand-typed player name can belong to two players. Matching prefers whoever
+  was on this league's rosters or lineups (`parse.merge_names`). A saved season
+  in `frozen_ownership.json` keeps a wrong match until patched by hand. Don't
+  just delete the season to recompute it: a re-freeze done after the next
+  season has games counts those weeks twice.

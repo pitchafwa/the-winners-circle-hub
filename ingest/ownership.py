@@ -38,9 +38,9 @@ def _load_manual_trades() -> list[dict]:
 
 def _season_context(season: int, all_trades: list[dict]):
     league = parse.load_league(season)
-    names = {**parse.global_player_names(),
-             **parse.roster_player_names(season),
-             **metrics.player_names(league)}
+    names = parse.merge_names(parse.global_player_names(),
+                              parse.roster_player_names(season),
+                              metrics.player_names(league))
     by_name = {parse._normalize_name(n): pid for pid, n in names.items()}
 
     picks, _problems = parse.load_manual_draft(season, league.teams, names)

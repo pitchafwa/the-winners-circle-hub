@@ -87369,7 +87369,7 @@
       },
       {
         "acquired_via": "fa",
-        "departed_via": "dropped",
+        "departed_via": "trade",
         "end_season": 2025,
         "end_week": 13,
         "name": "Justin Jefferson",
@@ -90582,7 +90582,7 @@
         "weeks_started": 2
       },
       "4262921": {
-        "acquired_via": "unknown",
+        "acquired_via": "trade",
         "departed_via": null,
         "end_season": null,
         "end_week": null,

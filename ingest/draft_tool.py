@@ -41,7 +41,7 @@ def _split_rows(text: str) -> list[list[str]]:
 
 
 def _current_names(season: int) -> dict[int, str]:
-    return {**parse.global_player_names(), **parse.roster_player_names(season)}
+    return parse.merge_names(parse.global_player_names(), parse.roster_player_names(season))
 
 
 def _extract_rows(text: str, has_pick_column: bool) -> tuple[list[dict], list[str]]:

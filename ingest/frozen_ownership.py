@@ -63,6 +63,6 @@ def freeze_season(data: dict, season: int, closed_stints: list[dict],
     once. `open_stints` keys are stringified for JSON; `load()`'s caller
     is responsible for converting them back to int player_ids."""
     data[str(season)] = {
-        "closed_stints": closed_stints,
-        "open_stints": {str(pid): st for pid, st in open_stints.items()},
+        "closed_stints": [dict(st) for st in closed_stints],
+        "open_stints": {str(pid): dict(st) for pid, st in open_stints.items()},
     }

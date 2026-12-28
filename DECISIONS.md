@@ -100,6 +100,5 @@ is in [`BACKLOG.md`](BACKLOG.md).
   in `frozen_ownership.json` keeps a wrong match until patched by hand.
 - Freeze copies of stints, never the live dicts. Until 2026-12-28 the saved
   `open_stints` for 2017-2024 absorbed every later season's weeks. The site was
-  unaffected (replay only keeps the latest one, 2025, which was clean), but
-  those eight are still inflated in the file: don't delete the 2025 entry to
-  recompute it until they are repaired.
+  unaffected (replay only keeps the latest one, 2025, which was clean). Those
+  eight were repaired the same day; site output was identical before and after.

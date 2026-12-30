@@ -215,7 +215,7 @@ def build_ownership(seasons: list[int]) -> dict:
         # run ever needs its raw cache again (see frozen_ownership.py).
         # Never true for the live current season, whose result keeps
         # changing.
-        if season != config.SEASON and league.season_over and season_clock.has_all_weeks(league):
+        if season != config.SEASON and league.season_over and season_clock.has_all_weeks(season, league):
             frozen_ownership.freeze_season(frozen, season, stints[stints_before_season:], open_stints)
             newly_frozen = True
 

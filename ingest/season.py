@@ -33,9 +33,9 @@ def is_complete(meta: dict | None) -> bool:
     return bool(meta and meta["season_over"] and config.FINAL_COUNTED_WEEK in meta["completed_weeks"])
 
 
-def has_all_weeks(league) -> bool:
+def has_all_weeks(season: int, league) -> bool:
     """Does the raw cache hold every week this season was published with? If not, nothing gets frozen from it."""
-    meta = published_meta(league.season)
+    meta = published_meta(season)
     return not meta or not set(meta["completed_weeks"]) - set(league.completed_weeks())
 
 

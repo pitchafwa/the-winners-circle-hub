@@ -75,7 +75,7 @@ def _cache_covers(league: "parse.LeagueData") -> bool:
     """Does the raw cache hold everything a finished season was published from? If not, its published files stand."""
     if season_clock.published_meta(league.season) is None:
         return True
-    return season_clock.has_all_weeks(league) and (
+    return season_clock.has_all_weeks(league.season, league) and (
         league.season < FIRST_LIVE_YEAR or bool(parse.pro_team_schedule(league.season)))
 
 
@@ -1006,7 +1006,7 @@ def _season_facts(season: int, frozen: dict) -> tuple[list[dict], dict | None, l
     league = parse.load_league(season)
     badges, record_candidate = _season_badge_facts(league)
     h2h = _season_h2h_facts(league)
-    if season != config.SEASON and league.season_over and season_clock.has_all_weeks(league):
+    if season != config.SEASON and league.season_over and season_clock.has_all_weeks(season, league):
         frozen_history.freeze_season(frozen, season, badges, record_candidate, h2h)
     return badges, record_candidate, h2h
 

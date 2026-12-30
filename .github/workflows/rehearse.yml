@@ -37,4 +37,12 @@ jobs:
           LEAGUE_ID: "29471"
           ESPN_S2: ${{ secrets.ESPN_S2 }}
           SWID: ${{ secrets.SWID }}
+          REHEARSAL_OUT: ${{ runner.temp }}/out
         run: ~/.local/bin/uv run python rehearse.py
+      # The rehearsed site data, to look at in `pnpm dev`
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rehearsal
+          path: ${{ runner.temp }}/out
+          retention-days: 3

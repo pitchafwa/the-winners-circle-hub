@@ -33,6 +33,12 @@ def is_complete(meta: dict | None) -> bool:
     return bool(meta and meta["season_over"] and config.FINAL_COUNTED_WEEK in meta["completed_weeks"])
 
 
+def has_all_weeks(league) -> bool:
+    """Does the raw cache hold every week this season was published with? If not, nothing gets frozen from it."""
+    meta = published_meta(league.season)
+    return not meta or not set(meta["completed_weeks"]) - set(league.completed_weeks())
+
+
 def _get(url: str) -> dict:
     headers = {"User-Agent": "Mozilla/5.0"}
     if config.ESPN_S2 and config.SWID:

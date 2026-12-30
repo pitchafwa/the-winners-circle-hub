@@ -218,9 +218,14 @@ def main():
     for d in (empty / "ingest/.cache").glob("20*"):
         shutil.rmtree(d)
 
+    def keep(name):
+        if os.getenv("REHEARSAL_OUT"):
+            shutil.copytree(year / "web/public/data", Path(os.environ["REHEARSAL_OUT"]) / name)
+
     def whole_year():
         run(year, f"{new}-07-15")
         rolled(year, "July", [], march)
+        keep("july")
         run(year, f"{new}-09-05")
         rolled(year, "September", [], march)
         run(year, f"{new}-09-05", script="generate_refresh_schedule.py", args=("--write",))
@@ -228,6 +233,7 @@ def main():
         check(f"September: refresh times follow {new}'s games", f"{new}-09" in yml and f"{old}-09-1" not in yml.split("BEGIN GENERATED")[1].split("END GENERATED")[0])
         run(year, f"{new}-09-16", week=2)
         rolled(year, "Week 2", [1], march)
+        keep("week2")
 
     def fetch_fails():
         run(failed, f"{new}-07-15", broken=True)

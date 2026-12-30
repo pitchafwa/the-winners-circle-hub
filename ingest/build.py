@@ -72,14 +72,11 @@ FIRST_LIVE_YEAR = 2024  # seasons this app fetched while they were played: their
 
 
 def _cache_covers(league: "parse.LeagueData") -> bool:
-    """Does the raw cache hold everything a finished season was published from? If not, its published files stand
-    and nothing gets frozen from it."""
-    meta = season_clock.published_meta(league.season)
-    if meta is None:
+    """Does the raw cache hold everything a finished season was published from? If not, its published files stand."""
+    if season_clock.published_meta(league.season) is None:
         return True
-    if set(meta["completed_weeks"]) - set(league.completed_weeks()):
-        return False
-    return league.season < FIRST_LIVE_YEAR or bool(parse.pro_team_schedule(league.season))
+    return season_clock.has_all_weeks(league) and (
+        league.season < FIRST_LIVE_YEAR or bool(parse.pro_team_schedule(league.season)))
 
 
 def fetch_current():
@@ -1009,7 +1006,7 @@ def _season_facts(season: int, frozen: dict) -> tuple[list[dict], dict | None, l
     league = parse.load_league(season)
     badges, record_candidate = _season_badge_facts(league)
     h2h = _season_h2h_facts(league)
-    if season != config.SEASON and league.season_over and _cache_covers(league):
+    if season != config.SEASON and league.season_over and season_clock.has_all_weeks(league):
         frozen_history.freeze_season(frozen, season, badges, record_candidate, h2h)
     return badges, record_candidate, h2h
 

@@ -47,49 +47,6 @@
     },
     {
       "season": 2025,
-      "date": "2026-08-08",
-      "week": 0,
-      "teams": [
-        4,
-        9
-      ],
-      "assets": [
-        {
-          "pick": "2026 1st",
-          "from": 9,
-          "to": 4,
-          "value": 5318.2
-        },
-        {
-          "pick": "2027 2nd",
-          "from": 9,
-          "to": 4,
-          "value": 3761.2
-        },
-        {
-          "player": "Harold Fannin Jr.",
-          "from": 9,
-          "to": 4,
-          "value": 5385
-        },
-        {
-          "player": "Josh Jacobs",
-          "from": 4,
-          "to": 9,
-          "value": 4923
-        },
-        {
-          "player": "Hunter Henry",
-          "from": 4,
-          "to": 9,
-          "value": 2774
-        }
-      ],
-      "id": "b010b55f",
-      "valuation_snapshot_at": "2026-08-24T18:47:30.287934+00:00"
-    },
-    {
-      "season": 2025,
       "date": "2025-11-26",
       "week": 13,
       "teams": [

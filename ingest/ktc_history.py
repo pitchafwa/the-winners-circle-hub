@@ -15,13 +15,11 @@ reimplemented). This league is standard 1QB PPR with no TE premium
 (confirmed against real scoring settings) — the plain "1QB" tab is correct;
 the sheet's Superflex/TE+/TE++/TE+++ tabs are never used.
 
-One-time fetch, cached forever — same immutable pattern as
-fetch.fetch_history_raw() (`if path.exists(): return`, never re-fetched).
-This is a real, but unofficial and community-run, external resource with no
-uptime/permanence guarantee; pulling it once into our own repo means we're
-never dependent on it staying up after that. If it's ever gone and we want
-more recent days than what's already cached, that's a deliberate manual
-re-fetch (delete the cache file, run online once), never automatic.
+Topped up at most once a day (Tommy, 2026-12-30; before that it was fetched
+once and stopped at 2026-09-01). The sheet always holds every day, so any gap
+fills itself. A value already saved is never changed: a top-up only adds days
+and fills blanks. The sheet is unofficial and community-run; if it's gone, or
+comes back looking wrong, the saved copy stays as it is.
 
 Missing means missing, never fabricated: a player/pick not in the archive
 for a given date returns None from both lookup functions below, same
@@ -32,8 +30,9 @@ from __future__ import annotations
 import csv
 import io
 import json
+import sys
 from bisect import bisect_left
-from datetime import date, datetime
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import requests
@@ -52,6 +51,7 @@ CACHE_PATH = config.CACHE_DIR / "ktc_history" / "1qb-daily.json"
 # date landing on a day the sheet hadn't updated yet both resolve to the
 # nearest real day on file within this tolerance, rather than failing outright.
 NEAREST_DAY_TOLERANCE = 3
+TOP_UP_HOURS = 20
 
 
 def _fetch_and_parse() -> dict:
@@ -110,18 +110,58 @@ def _write_cache(data: dict) -> None:
     tmp.replace(CACHE_PATH)
 
 
-def ensure_fetched(offline: bool = False) -> bool:
-    """One-time fetch — does nothing if the cache already exists (immutable,
-    matches fetch.fetch_history_raw()'s "if path.exists(): return" pattern
-    exactly, for exactly the same reason: this data never needs a second
-    fetch once captured). Returns True if a live fetch actually happened."""
-    if CACHE_PATH.exists():
-        return False
+def _merge(old: dict, new: dict) -> dict:
+    """`old` plus whatever `new` adds. Saved values win; dates come out sorted, one row each."""
+    dates = sorted(set(old["dates"]) | set(new["dates"]))
+    at_old = {d: i for i, d in enumerate(old["dates"])}
+    at_new = {d: i for i, d in enumerate(new["dates"])}
+    out = {"dates": dates}
+    for kind in ("players", "picks"):
+        out[kind] = {}
+        for name in [*old[kind], *(n for n in new[kind] if n not in old[kind])]:
+            a, b = old[kind].get(name), new[kind].get(name)
+            row = []
+            for d in dates:
+                v = a[at_old[d]] if a and d in at_old else None
+                if v is None and b and d in at_new:
+                    v = b[at_new[d]]
+                row.append(v)
+            out[kind][name] = row
+    return out
+
+
+def _looks_right(old: dict, new: dict) -> bool:
+    """A sheet that lost most of its days or players was rearranged: don't mix it in."""
+    return all(len(set(new[k]) & set(old[k])) >= 0.9 * len(set(old[k])) for k in ("dates", "players"))
+
+
+def ensure_fetched(offline: bool = False, now: datetime | None = None) -> bool:
+    """Fetch the archive, or top it up if the last try was over TOP_UP_HOURS ago. True if days were added.
+    Only the very first fetch may fail the build; after that a problem leaves the saved copy alone."""
+    global _cache
     if offline:
         return False
-    data = _fetch_and_parse()
-    _write_cache(data)
-    return True
+    if not CACHE_PATH.exists():
+        _write_cache({**_fetch_and_parse(), "tried_at": (now or datetime.now(timezone.utc)).isoformat()})
+        _cache = None
+        return True
+    now = now or datetime.now(timezone.utc)
+    old = json.loads(CACHE_PATH.read_text(encoding="utf-8"))
+    tried = old.get("tried_at")
+    if tried and now - datetime.fromisoformat(tried) < timedelta(hours=TOP_UP_HOURS):
+        return False
+    merged = old
+    try:
+        new = _fetch_and_parse()
+        if _looks_right(old, new):
+            merged = _merge(old, new)
+        else:
+            print("KTC archive: the sheet looks different, keeping the saved copy", file=sys.stderr)
+    except Exception as e:  # noqa: BLE001  an outside sheet: any problem keeps the saved copy
+        print(f"KTC archive not topped up, keeping the saved copy: {e}", file=sys.stderr)
+    _write_cache({**merged, "tried_at": now.isoformat()})
+    _cache = None
+    return len(merged["dates"]) > len(set(old["dates"]))
 
 
 def is_available() -> bool:

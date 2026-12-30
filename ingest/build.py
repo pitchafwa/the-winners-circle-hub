@@ -1177,7 +1177,7 @@ def main():
     args = ap.parse_args()
 
     if ktc_history.ensure_fetched(offline=args.offline):
-        print("Fetched the real historical KTC value archive (one-time, cached forever).")
+        print("Added days to the historical KTC value archive.")
 
     frozen_ledger = frozen_history.load()
 

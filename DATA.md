@@ -1229,7 +1229,7 @@ is `null` whenever either input is — never a fabricated difference.
 reused across every season — a rookie draft from years ago graded against
 today's market regardless of what those rookies were actually worth on
 draft day. Now sourced from `ingest/ktc_history.py`'s real daily KTC
-archive (2020-04-01 on — see that module's docstring), looked up on a proxy
+archive (2020-04-01 on, topped up daily — see that module's docstring), looked up on a proxy
 date for the season's draft (`build.py`'s `DRAFT_DATE_PROXY_MD`, currently
 August 20 of that season — manual draft CSVs have no real per-pick date on
 file, and a rookie draft happens in one sitting, so one documented

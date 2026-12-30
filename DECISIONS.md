@@ -28,6 +28,12 @@ is in [`BACKLOG.md`](BACKLOG.md).
 - A season someone picked in the menu is forgotten when a new season starts, so
   nobody stays stuck on last year.
 
+## Historical player values
+
+- **The KTC archive tops itself up** (Tommy, 2026-12-30), at most once a day, in the
+  cloud. A saved value never changes; only new days and blanks are added. If the sheet
+  is down or looks rearranged, the saved copy stays. It had stopped at 2026-09-01.
+
 ## Standings, seeding and badges
 
 - Standings follow ESPN's seeding. A points-for sort for tied records was built

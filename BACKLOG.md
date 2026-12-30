@@ -73,9 +73,14 @@ Deleting the earlier trade changes nothing in the ledger
   browser for trade entry, and the one in cron-job.org's request header.
 - Season rollover is automatic since 2026-12-30 (README, The new season). Still
   worth a look: rehearse in spring, and in August that cron-job.org is firing again.
-- The saved KTC value archive is fetched once, on purpose (laptop copy ends 2026-09-01), so
-  trades after that and the 2027 draft are priced at current values. Not decided:
-  refresh it now and then.
+- **Current KTC values are blank since 2026-11-23** (and were stuck at 2026-09-08
+  before that). KTC's rankings page now loads its list from `/dynasty-rankings/player-pool`,
+  which its robots file disallows: don't fetch it. The page gives an empty list, which
+  `valuation.py` saved over the last good copy. Affected: `current_market` prices in trade
+  and draft grades (rookies the archive doesn't list, all 2027+ picks), dynasty values,
+  ages, contend/rebuild, pick values (static curve instead). A trade with an unpriced
+  asset counts it as nothing, so its grade is lopsided. Needs another source (Front
+  Office uses FantasyCalc) or no verdict on those trades. Not decided.
 - Local branch `backup/local-trades-2026-10-06` holds trades Tommy planned to
   re-enter with the new page. Delete once Tommy agrees it isn't needed.
 

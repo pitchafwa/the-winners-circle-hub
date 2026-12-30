@@ -127,6 +127,63 @@ def _record_str(w, l, t):
     return f"{w}-{l}" + (f"-{t}" if t else "")
 
 
+def build_draft(league: "parse.LeagueData", dynasty_values: dict[str, int], valuation_updated_at: str | None,
+                pick_curves: dict[str, dict[str, list[float]]] | None) -> None:
+    """draft.json for one season. On its own so a finished season whose other pages are kept as published
+    still gets its rookies' current values."""
+    season = league.season
+    out_dir = config.DATA_DIR / str(season)
+    generated_at = datetime.now(timezone.utc).isoformat()
+    names = {**parse.global_player_names(),
+             **parse.roster_player_names(season),
+             **metrics.player_names(league)}
+    # Draft grades come ONLY from the hand-entered rookie draft (this dynasty
+    # league drafts by text; ESPN's mDraftDetail is the keeper import and lies)
+    picks, draft_problems = parse.load_manual_draft(season, league.teams, names)
+    for prob in draft_problems:
+        print(f"  manual draft {season}: {prob}", file=sys.stderr)
+
+    # Price this season's draft class against REAL market values on (a proxy
+    # for) its actual draft date, not today's — see DRAFT_DATE_PROXY_MD's
+    # comment. Falls back to the live/static current-day values (the old
+    # behavior) per-player/per-round wherever ktc_history has no real
+    # historical data for that specific lookup, never fabricated.
+    draft_date = f"{season}-{DRAFT_DATE_PROXY_MD}"
+    season_dynasty_values = dict(dynasty_values)
+    for p in picks:
+        # parse.load_manual_draft()'s pick dicts carry the raw name under
+        # "player_name_raw", not "player" — a real bug lived here for a
+        # while: p.get("player") always returned None, so this loop never
+        # actually overlaid a single historical value, silently falling
+        # back to today's live dynasty_values for every pick in every
+        # season. Caught live: Raheem Mostert's real 2024-08-20 value
+        # (3413 — confirmed real in the archive) was showing as 0 in
+        # 2024's draft.json, because he's fallen off today's live KTC
+        # rankings entirely (not in dynasty_values at all -> the .get(...,
+        # 0) default) and the historical overlay meant to catch exactly
+        # this case was never actually running.
+        name = p.get("player_name_raw")
+        if not name:
+            continue
+        hist = ktc_history.value_on_date(name, draft_date)
+        if hist is not None:
+            season_dynasty_values[parse._normalize_name(name)] = hist
+    live_pick_values = parse.pick_values_for_season(season, pick_curves)
+    season_pick_values = {}
+    for round_str, live_curve in live_pick_values.items():
+        hist_curve = [ktc_history.pick_value_on_date(season, int(round_str), slot, draft_date) for slot in range(1, 11)]
+        season_pick_values[round_str] = hist_curve if all(v is not None for v in hist_curve) else live_curve
+
+    draft = metrics.compute_draft(league, picks, names, season_dynasty_values, valuation_updated_at,
+                                  season_pick_values)
+    if draft:
+        _write(out_dir / "draft.json", {
+            "generated_at": generated_at, **draft, "problems": draft_problems})
+    else:
+        # a stale grade file must not outlive its data source
+        (out_dir / "draft.json").unlink(missing_ok=True)
+
+
 def build_season(season: int, dynasty_values: dict[str, int] | None = None,
                  valuation_updated_at: str | None = None,
                  redraft_values: dict[str, int] | None = None,
@@ -670,51 +727,7 @@ def build_season(season: int, dynasty_values: dict[str, int] | None = None,
             "recaps": {str(w): r for w, r in metrics.compute_recaps(league, awards).items()},
         })
 
-    # Draft grades come ONLY from the hand-entered rookie draft (this dynasty
-    # league drafts by text; ESPN's mDraftDetail is the keeper import and lies)
-    picks, draft_problems = parse.load_manual_draft(season, league.teams, names)
-    for prob in draft_problems:
-        print(f"  manual draft {season}: {prob}", file=sys.stderr)
-
-    # Price this season's draft class against REAL market values on (a proxy
-    # for) its actual draft date, not today's — see DRAFT_DATE_PROXY_MD's
-    # comment. Falls back to the live/static current-day values (the old
-    # behavior) per-player/per-round wherever ktc_history has no real
-    # historical data for that specific lookup, never fabricated.
-    draft_date = f"{season}-{DRAFT_DATE_PROXY_MD}"
-    season_dynasty_values = dict(dynasty_values)
-    for p in picks:
-        # parse.load_manual_draft()'s pick dicts carry the raw name under
-        # "player_name_raw", not "player" — a real bug lived here for a
-        # while: p.get("player") always returned None, so this loop never
-        # actually overlaid a single historical value, silently falling
-        # back to today's live dynasty_values for every pick in every
-        # season. Caught live: Raheem Mostert's real 2024-08-20 value
-        # (3413 — confirmed real in the archive) was showing as 0 in
-        # 2024's draft.json, because he's fallen off today's live KTC
-        # rankings entirely (not in dynasty_values at all -> the .get(...,
-        # 0) default) and the historical overlay meant to catch exactly
-        # this case was never actually running.
-        name = p.get("player_name_raw")
-        if not name:
-            continue
-        hist = ktc_history.value_on_date(name, draft_date)
-        if hist is not None:
-            season_dynasty_values[parse._normalize_name(name)] = hist
-    live_pick_values = parse.pick_values_for_season(season, pick_curves)
-    season_pick_values = {}
-    for round_str, live_curve in live_pick_values.items():
-        hist_curve = [ktc_history.pick_value_on_date(season, int(round_str), slot, draft_date) for slot in range(1, 11)]
-        season_pick_values[round_str] = hist_curve if all(v is not None for v in hist_curve) else live_curve
-
-    draft = metrics.compute_draft(league, picks, names, season_dynasty_values, valuation_updated_at,
-                                  season_pick_values)
-    if draft:
-        _write(out_dir / "draft.json", {
-            "generated_at": generated_at, **draft, "problems": draft_problems})
-    else:
-        # a stale grade file must not outlive its data source
-        (out_dir / "draft.json").unlink(missing_ok=True)
+    build_draft(league, dynasty_values, valuation_updated_at, pick_curves)
 
     if not league.season_over and league.full_schedule:
         import simulate
@@ -1283,8 +1296,10 @@ def main():
         print("  no player age data available — player cards will show no age", file=sys.stderr)
 
     for season in seasons:
-        if season != config.SEASON and not args.season and not _cache_covers(parse.load_league(season)):
+        if season != config.SEASON and not args.season and not _cache_covers(past := parse.load_league(season)):
             print(f"Keeping {season} as published (its raw data isn't all in the cache)")
+            if dynasty_values and season_clock.has_all_weeks(season, past):
+                build_draft(past, dynasty_values, valuation_updated_at, pick_curves)
             continue
         print(f"Building {season}...")
         build_season(season, dynasty_values, valuation_updated_at, redraft_values, pick_curves,

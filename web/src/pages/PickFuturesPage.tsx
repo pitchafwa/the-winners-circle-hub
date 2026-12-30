@@ -38,7 +38,7 @@ const COLS: { key: string; label: string; numeric: boolean; title?: string }[] =
 ];
 
 const ADMIN_COLS: { key: string; label: string; numeric: boolean; title?: string }[] = [
-  { key: "value", label: "Value", numeric: true, title: "KeepTradeCut dynasty market value — see each row for how precisely it's priced" },
+  { key: "value", label: "Value", numeric: true, title: "FantasyCalc dynasty market value — see each row for how precisely it's priced" },
 ];
 
 // Every board load starts with the CURRENT season's picks — already fully

@@ -38,7 +38,7 @@ const ContendRebuildTable = forwardRef<HTMLTableElement, { spectrum: Spectrum }>
           <tr>
             <th scope="col" className="sortable" aria-sort={sort.ariaSort("team")}
               onClick={() => sort.toggle("team", 1)}>Team{sort.marker("team")}</th>
-            <th scope="col" className="sortable num" title="Current roster priced on this-season (redraft) value — KeepTradeCut fantasy-rankings"
+            <th scope="col" className="sortable num" title="Current roster priced on this-season (redraft) value — FantasyPros rankings"
               aria-sort={sort.ariaSort("contending_value")}
               onClick={() => sort.toggle("contending_value")}>
               Contending value{sort.marker("contending_value")}

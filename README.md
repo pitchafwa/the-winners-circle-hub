@@ -116,7 +116,7 @@ fails, nothing of it is kept and the next refresh tries again.
   timers on a public repo after 60 days without a commit. Once the new season is
   on show it refreshes every six hours.
 - A finished season's pages are only rebuilt when the raw cache holds everything
-  they were made from. Its badges, head-to-head and ownership are saved in
+  they were made from; its draft report card still refreshes. Its badges, head-to-head and ownership are saved in
   `frozen_history.json` and `frozen_ownership.json`, which the bot commits.
 - Rehearse it: `gh workflow run rehearse.yml` (`ingest/rehearse.py`). Publishes nothing.
 - The repository variable `SEASON` fixes the season by hand; leave it unset.

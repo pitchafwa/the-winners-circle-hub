@@ -34,6 +34,14 @@ is in [`BACKLOG.md`](BACKLOG.md).
   cloud. A saved value never changes; only new days and blanks are added. If the sheet
   is down or looks rearranged, the saved copy stays. It had stopped at 2026-09-01.
 
+- **Current values come from FantasyCalc** (Tommy, 2026-12-30). KTC's page had moved its
+  list to a path its robots file disallows; values were stuck from 2026-09-08 and blank
+  from 2026-11-23. FantasyCalc's scale is steeper, so its values are put on the archive's
+  scale using the players both list (`valuation._on_ktc_scale`; typical miss about 230 for
+  anyone worth 3,000 or more, late-round picks run a little high). The archive's trade-day
+  value always comes first; a player or pick it doesn't list uses today's value.
+- An empty list from a source is never saved over the last good one.
+
 ## Standings, seeding and badges
 
 - Standings follow ESPN's seeding. A points-for sort for tied records was built

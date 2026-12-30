@@ -1,8 +1,10 @@
 """External player values — independent baselines for draft grading and the
 contend/rebuild spectrum. Three sources:
 
-- **Dynasty** (`keeptradecut.com/dynasty-rankings`) — long-term keeper/trade
-  asset value. Backs the draft report card, trade grades, and the "held
+- **Dynasty** (FantasyCalc's public API; KeepTradeCut's page until 2026-11-23,
+  when it moved its list to a path its robots file disallows) — long-term
+  keeper/trade asset value, put on the KTC archive's scale by `_on_ktc_scale()`
+  so it can stand next to a value from `ktc_history.py`. Backs the draft report card, trade grades, and the "held
   assets" side of the contend/rebuild spectrum.
 - **Redraft** (`fantasypros.com/nfl/rankings/ppr-cheatsheets.php`) —
   this-season value, from FantasyPros' consensus expert rank (ECR) rather
@@ -105,10 +107,68 @@ def _parse_ecr_players(html: str) -> list[dict]:
     return json.loads(m.group(1))["players"]
 
 
+MIN_SHARED_PLAYERS = 100
+_FC_PICK_RE = re.compile(r"^(\d{4}) (\d+(?:st|nd|rd|th))(?: \((Early|Mid|Late)\))?$")
+
+
+def _on_ktc_scale(pairs: list[tuple[float, float]]) -> Callable[[float], int]:
+    """A curve from one source's values to the other's, from the players both list: the middle player of
+    each of 15 equal groups, never falling, straight lines in between. FantasyCalc's scale is much steeper
+    (a mid first-round pick is 27% of its top player, 57% of KTC's), so a plain multiplier won't do."""
+    if len(pairs) < MIN_SHARED_PLAYERS:
+        raise ValueError(f"only {len(pairs)} players in both sources, too few to match the scales")
+    pairs = sorted(pairs)
+    n, knots = 15, [(0.0, 0.0)]
+    for i in range(n):
+        group = pairs[i * len(pairs) // n:(i + 1) * len(pairs) // n]
+        x, y = (sorted(v[k] for v in group)[len(group) // 2] for k in (0, 1))
+        if x > knots[-1][0]:
+            knots.append((x, max(y, knots[-1][1])))
+    top = pairs[-1]
+    if top[0] > knots[-1][0]:
+        knots.append((top[0], max(top[1], knots[-1][1])))
+
+    def convert(v: float) -> int:
+        return round(_interp_curve(knots, v))
+    return convert
+
+
+def _parse_fantasycalc(text: str) -> list[dict]:
+    """FantasyCalc's list in the shape the rest of this module reads, on the KTC archive's scale. A pick year it gives
+    only one value per round for gets the early/mid/late spread of the nearest year that has them."""
+    import ktc_history
+    from parse import _normalize_name
+
+    rows = [(r["player"], r["value"]) for r in json.loads(text)]
+    archive = ktc_history.latest_values()
+    convert = _on_ktc_scale([(v, archive[n]) for p, v in rows
+                             if p["position"] != "PICK" and (n := _normalize_name(p["name"])) in archive])
+    out, tiers, flat = [], {}, {}
+    for p, v in rows:
+        if p["position"] != "PICK":
+            out.append({"playerName": p["name"], "position": p["position"], "age": p.get("maybeAge"),
+                        "oneQBValues": {"value": convert(v)}})
+        elif m := _FC_PICK_RE.match(p["name"]):
+            year, round_, tier = m.groups()
+            if tier:
+                tiers.setdefault((year, round_), {})[tier] = convert(v)
+            else:
+                flat[year, round_] = convert(v)
+    for (year, round_), v in flat.items():
+        if (year, round_) in tiers:
+            continue
+        like = min((k for k in tiers if k[1] == round_ and k in flat), key=lambda k: abs(int(k[0]) - int(year)), default=None)
+        if like:
+            tiers[year, round_] = {t: round(x * v / flat[like]) for t, x in tiers[like].items()}
+    out += [{"playerName": f"{year} {t} {round_}", "position": "RDP", "oneQBValues": {"value": v}}
+            for (year, round_), by in tiers.items() for t, v in by.items()]
+    return out
+
+
 DYNASTY = _Source(
-    url="https://keeptradecut.com/dynasty-rankings",
-    cache_path=config.CACHE_DIR / "valuation" / "dynasty-rankings.json",
-    parser=_parse_players_array,
+    url="https://api.fantasycalc.com/values/current?isDynasty=true&numQbs=1&numTeams=10&ppr=1",
+    cache_path=config.CACHE_DIR / "valuation" / "fantasycalc-dynasty.json",
+    parser=_parse_fantasycalc,
 )
 REDRAFT = _Source(
     url="https://keeptradecut.com/fantasy-rankings",
@@ -125,7 +185,10 @@ FANTASYPROS_REDRAFT = _Source(
 def _fetch_fresh(source: _Source) -> list[dict]:
     r = requests.get(source.url, headers=REQUEST_HEADERS, timeout=20)
     r.raise_for_status()
-    return source.parser(r.text)
+    players = source.parser(r.text)
+    if not players:
+        raise ValueError("the source gave an empty list")  # never saved over the last good copy
+    return players
 
 
 def _read_cache(source: _Source) -> tuple[list[dict], datetime] | None:

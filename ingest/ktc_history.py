@@ -182,6 +182,12 @@ def _load() -> dict | None:
     return _cache
 
 
+def latest_values() -> dict[str, float]:
+    """normalized name -> value on the archive's last day."""
+    data = _load() or {"players": {}}
+    return {n: v[-1] for n, v in data["players"].items() if v and v[-1]}
+
+
 def _nearest_date_index(dates: list[str], target: str) -> int | None:
     """Index of the closest date on file to `target`, within
     NEAREST_DAY_TOLERANCE days. `dates` is ascending. None if `target` is

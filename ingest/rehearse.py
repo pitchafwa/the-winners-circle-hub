@@ -184,7 +184,8 @@ def main():
     def changed(a: Path, b: Path, season: int) -> list[str]:
         x, y = a / f"web/public/data/{season}", b / f"web/public/data/{season}"
         names = {str(p.relative_to(r)) for r in (x, y) for p in r.rglob("*.json")}
-        return sorted(n for n in names if not ((x / n).exists() and (y / n).exists() and same(json.loads((x / n).read_text(encoding="utf-8")), json.loads((y / n).read_text(encoding="utf-8")))))
+        # draft.json also moves with today's player values
+        return sorted(n for n in names if n != "draft.json" and not ((x / n).exists() and (y / n).exists() and same(json.loads((x / n).read_text(encoding="utf-8")), json.loads((y / n).read_text(encoding="utf-8")))))
 
     def rolled(dst, label, weeks, before):
         s = data(dst, "seasons.json")

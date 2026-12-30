@@ -44,7 +44,7 @@ const COLS: { key: string; label: string; numeric: boolean; title?: string }[] =
 const ADMIN_COLS: { key: string; label: string; numeric: boolean; title?: string }[] = [
   { key: "fp_rank", label: "FP Rank", numeric: true,
     title: "FantasyPros consensus redraft rank (1 = best) — the same source spectrum.json's contending value uses" },
-  { key: "dynasty_value", label: "Dynasty", numeric: true, title: "KeepTradeCut dynasty value (0-9999-ish)" },
+  { key: "dynasty_value", label: "Dynasty", numeric: true, title: "FantasyCalc dynasty value (0-9999-ish)" },
 ];
 
 export default function PlayersPage() {

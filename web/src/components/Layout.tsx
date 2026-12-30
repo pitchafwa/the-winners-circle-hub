@@ -183,7 +183,7 @@ export default function Layout() {
         {meta && (
           <span>
             Data pulled from ESPN {dateTime(meta.fetched_at)} · built {dateTime(meta.generated_at)}
-            {marketValuesUpdatedAt && <> · market values (KTC dynasty / FantasyPros redraft) as of {dateTime(marketValuesUpdatedAt)}</>}
+            {marketValuesUpdatedAt && <> · market values (FantasyCalc dynasty / FantasyPros redraft) as of {dateTime(marketValuesUpdatedAt)}</>}
           </span>
         )}
         {" · "}

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import sys
 import time
 from datetime import datetime, timezone
@@ -25,6 +26,7 @@ import parse
 import pick_tracking
 import player_pool
 import roster_card
+import season as season_clock
 import future_strength
 import spectrum
 import trade_grades
@@ -65,7 +67,42 @@ DRAFT_DATE_PROXY_MD = "08-20"
 # them and the stale-file cleanup below took the resulting empty
 # completed_weeks() as "these weeks don't exist" instead of "couldn't
 # check this run").
-HISTORICAL_BOXSCORE_YEARS = range(2017, config.SEASON)
+FIRST_BOXSCORE_YEAR = 2017
+FIRST_LIVE_YEAR = 2024  # seasons this app fetched while they were played: their pages also use the cached NFL schedule
+
+
+def _cache_covers(league: "parse.LeagueData") -> bool:
+    """Does the raw cache hold everything a finished season was published from? If not, its published files stand
+    and nothing gets frozen from it."""
+    meta = season_clock.published_meta(league.season)
+    if meta is None:
+        return True
+    if set(meta["completed_weeks"]) - set(league.completed_weeks()):
+        return False
+    return league.season < FIRST_LIVE_YEAR or bool(parse.pro_team_schedule(league.season))
+
+
+def fetch_current():
+    """Fetch the live season, moving on to the next one when it's ready. If the first fetch of a new season
+    fails, nothing of it is kept and the finished one stays."""
+    import fetch
+    new = season_clock.next_ready()
+    if new:
+        old, config.SEASON = config.SEASON, new
+        print(f"Starting season {new}...")
+        try:
+            return fetch.fetch_season()[0]
+        except Exception as e:  # noqa: BLE001
+            print(f"SEASON {new} NOT STARTED: {e}", file=sys.stderr)
+            config.SEASON = old
+            shutil.rmtree(config.CACHE_DIR / str(new), ignore_errors=True)
+    print(f"Fetching season {config.SEASON}...")
+    try:
+        return fetch.fetch_season()[0]
+    except Exception as e:  # noqa: BLE001
+        print(f"FETCH FAILED: {e}", file=sys.stderr)
+        print("Continuing with previously cached data.", file=sys.stderr)
+        return None
 
 
 def _write(path, payload):
@@ -972,7 +1009,7 @@ def _season_facts(season: int, frozen: dict) -> tuple[list[dict], dict | None, l
     league = parse.load_league(season)
     badges, record_candidate = _season_badge_facts(league)
     h2h = _season_h2h_facts(league)
-    if season != config.SEASON and league.season_over:
+    if season != config.SEASON and league.season_over and _cache_covers(league):
         frozen_history.freeze_season(frozen, season, badges, record_candidate, h2h)
     return badges, record_candidate, h2h
 
@@ -1152,13 +1189,7 @@ def main():
         import twc_feed
         if twc_feed.sync():
             print("New trades or picks from the TWC App.")
-        print(f"Fetching season {config.SEASON}...")
-        league = None
-        try:
-            league, _ = fetch.fetch_season()
-        except Exception as e:  # noqa: BLE001
-            print(f"FETCH FAILED: {e}", file=sys.stderr)
-            print("Continuing with previously cached data.", file=sys.stderr)
+        league = fetch_current()
 
         # One-time backfill of past seasons (immutable, cached forever) —
         # skip any year already_built (real meta.json already on disk and
@@ -1179,7 +1210,8 @@ def main():
         already_frozen = {int(y) for y in frozen_ledger}
         previous = league.previousSeasons if league else []
         for year in previous:
-            if year in already_built and year in already_frozen:
+            # last season's standings also set this year's draft order, so that one always stays in the cache
+            if year in already_built and year in already_frozen and year != config.SEASON - 1:
                 continue
             try:
                 if fetch.fetch_history_raw(year) is not None:
@@ -1191,7 +1223,7 @@ def main():
         # API still has full lineup/points data for, even though the box-score
         # web page stops displaying it — everything from 2024 on already comes
         # through fetch_season() above as the "current" season of its year.
-        for year in HISTORICAL_BOXSCORE_YEARS:
+        for year in range(FIRST_BOXSCORE_YEAR, config.SEASON):
             if year in already_built and year in already_frozen:
                 continue
             try:
@@ -1254,6 +1286,9 @@ def main():
         print("  no player age data available — player cards will show no age", file=sys.stderr)
 
     for season in seasons:
+        if season != config.SEASON and not args.season and not _cache_covers(parse.load_league(season)):
+            print(f"Keeping {season} as published (its raw data isn't all in the cache)")
+            continue
         print(f"Building {season}...")
         build_season(season, dynasty_values, valuation_updated_at, redraft_values, pick_curves,
                     redraft_ranks=redraft_ranks, offline=args.offline)

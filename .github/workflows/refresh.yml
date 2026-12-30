@@ -15,9 +15,7 @@ name: Refresh league data
 # the marked block in place (via `generate_refresh_schedule.py --write`),
 # so flex-scheduled games (`startTimeTBD` at generation time, skipped and
 # re-checked the following week) and next year's schedule both resolve on
-# their own — the only thing that still needs a human is bumping SEASON in
-# `.env`/the repo's `SEASON` variable once a year when a new league year
-# starts (the whole app keys off that, not just this file). See that
+# their own; the season itself also moves on by itself (ingest/season.py). See that
 # workflow for the one-time setup it needs (a PAT with `workflow` scope,
 # since GITHUB_TOKEN can't push changes under .github/workflows/ on its own).
 #
@@ -272,7 +270,10 @@ jobs:
           contains(fromJSON('["3 5-23 * * 1","3 * * * 2","3 */6 * * *"]'), github.event.schedule)
         working-directory: ingest
         env:
-          SEASON: ${{ vars.SEASON || '2026' }}
+          SEASON: ${{ vars.SEASON }}
+          LEAGUE_ID: "29471"
+          ESPN_S2: ${{ secrets.ESPN_S2 }}
+          SWID: ${{ secrets.SWID }}
         run: |
           if [ "${{ github.event_name }}" = "repository_dispatch" ]; then
             # The external heartbeat: precise, real-schedule-aware check.
@@ -304,8 +305,10 @@ jobs:
             month=$(date -u +%-m)
             case "$month" in
               9|10|11|12|1) echo "run=true" >> "$GITHUB_OUTPUT" ;;
-              # Offseason: only when the TWC App has a new trade or pick change
-              *) if python twc_feed.py --check; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "run=false" >> "$GITHUB_OUTPUT"; fi ;;
+              # Offseason: when the TWC App has a new trade or pick change, when the next season
+              # is ready or already on show, or once every 25 days (keeps these timers switched on)
+              *) pip install --quiet python-dotenv
+                 if python twc_feed.py --check || python season.py --check; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "run=false" >> "$GITHUB_OUTPUT"; fi ;;
             esac
           fi
 
@@ -329,19 +332,8 @@ jobs:
           # underneath, which reads as a hang when it may not be one.
           PYTHONUNBUFFERED: "1"
           LEAGUE_ID: "29471"
-          # New-season rollover: set the `SEASON` repository VARIABLE
-          # (Settings -> Secrets and variables -> Actions -> Variables tab
-          # — NOT a secret, and not a code change) to the new year. Falls
-          # back to '2026' (this variable's never been created) so CI
-          # doesn't break before that's set up; config.py's own
-          # `os.getenv("SEASON", "2026")` default exists for the same
-          # local-dev-with-no-.env reason. Added 2026-09-29 — before this,
-          # the docs describing "bump SEASON" as the whole rollover story
-          # were aspirational: nothing in CI ever actually set it, so
-          # every real run silently used config.py's hardcoded literal
-          # regardless, and a real rollover would have needed an actual
-          # code change despite what the comments implied.
-          SEASON: ${{ vars.SEASON || '2026' }}
+          # Empty = the newest season on the site; build.py moves on to the next one by itself (ingest/season.py).
+          SEASON: ${{ vars.SEASON }}
           # Set these as repository secrets before enabling the schedule above.
           # Public-league fetches work without them; they're only needed to
           # keep 2017-2023 history refreshable (ESPN gates that far back) —
@@ -362,7 +354,7 @@ jobs:
         run: |
           git config user.name "league-hub-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add web/public/data ingest/manual_trades.json
+          git add web/public/data ingest/manual_trades.json ingest/frozen_history.json ingest/frozen_ownership.json
           if git diff --cached --quiet; then
             echo "No data changes."
             echo "changed=false" >> "$GITHUB_OUTPUT"

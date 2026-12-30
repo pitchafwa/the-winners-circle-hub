@@ -19,8 +19,8 @@ while a date is still TBD.
 
 `update-refresh-schedule.yml` runs this weekly with `--write`, so in normal
 operation nothing here needs a human — flex games resolve on their own, and
-a new season's schedule gets picked up automatically once SEASON is bumped
-for the year (see that workflow / refresh.yml's own header for the one-time
+a new season's schedule gets picked up automatically once that season starts
+on the site (season.py) (see that workflow / refresh.yml's own header for the one-time
 PAT setup this needs, since GITHUB_TOKEN can't push to .github/workflows/).
 
 Usage (from ingest/, with the venv active):

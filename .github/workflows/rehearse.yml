@@ -1,0 +1,40 @@
+name: Rehearse a season
+
+# Plays the coming year forward on scratch copies (ingest/rehearse.py): does the site move to the new season by itself,
+# with last season's pages untouched? Publishes nothing. By hand; worth doing each spring.
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [rehearse]
+
+permissions:
+  contents: read
+
+jobs:
+  rehearse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/cache/restore@v4
+        with:
+          path: ingest/.cache
+          key: espn-cache-none
+          restore-keys: |
+            espn-cache-
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: curl -LsSf https://astral.sh/uv/install.sh | sh
+      - working-directory: ingest
+        run: ~/.local/bin/uv sync
+      - working-directory: ingest
+        run: ~/.local/bin/uv run pytest tests -q
+      - working-directory: ingest
+        env:
+          LEAGUE_ID: "29471"
+          ESPN_S2: ${{ secrets.ESPN_S2 }}
+          SWID: ${{ secrets.SWID }}
+        run: ~/.local/bin/uv run python rehearse.py

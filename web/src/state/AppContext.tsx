@@ -5,6 +5,7 @@ import { startAutoRefresh } from "../lib/refresh";
 import type { Meta, SeasonsIndex, TeamRef } from "../types/data";
 
 const SEASON_KEY = "league-hub:v1:season";
+const SEASON_FROM_KEY = "league-hub:v1:season-picked-in";
 const MY_TEAM_KEY = "league-hub:v1:my-team";
 const ADMIN_UNLOCKED_KEY = "league-hub:v1:admin-unlocked";
 
@@ -61,7 +62,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const season = useMemo(() => {
     if (!seasonsIndex) return null;
     const valid = seasonsIndex.seasons.map((s) => s.season);
-    if (seasonChoice !== null && valid.includes(seasonChoice)) return seasonChoice;
+    // A season picked while an older one was current doesn't outlive the start of a new season.
+    const pickedIn = Number(localStorage.getItem(SEASON_FROM_KEY) ?? 2026);
+    if (seasonChoice !== null && valid.includes(seasonChoice) && pickedIn === seasonsIndex.default_season) return seasonChoice;
     return seasonsIndex.default_season;
   }, [seasonsIndex, seasonChoice]);
 
@@ -71,6 +74,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const setSeason = (s: number) => {
     localStorage.setItem(SEASON_KEY, String(s));
+    if (seasonsIndex) localStorage.setItem(SEASON_FROM_KEY, String(seasonsIndex.default_season));
     setSeasonChoice(s);
   };
 

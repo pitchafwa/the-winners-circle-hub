@@ -22,6 +22,7 @@ import config
 import frozen_ownership
 import metrics
 import parse
+import season as season_clock
 
 MIN_STASH_WEEKS = 10  # tenure floor before "longest bench stash" is meaningful
 MIN_BUST_WEEKS = 4    # tenure floor before "biggest headache" is meaningful
@@ -214,7 +215,9 @@ def build_ownership(seasons: list[int]) -> dict:
         # run ever needs its raw cache again (see frozen_ownership.py).
         # Never true for the live current season, whose result keeps
         # changing.
-        if season != config.SEASON and league.season_over:
+        meta = season_clock.published_meta(season)
+        whole = not meta or not set(meta["completed_weeks"]) - set(league.completed_weeks())
+        if season != config.SEASON and league.season_over and whole:
             frozen_ownership.freeze_season(frozen, season, stints[stints_before_season:], open_stints)
             newly_frozen = True
 

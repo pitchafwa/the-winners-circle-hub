@@ -100,7 +100,27 @@ data and triggers a deploy. It starts three ways:
 3. **Manual:** Actions tab, "Run workflow" (always runs for real).
 
 Repository secrets: `ESPN_S2`, `SWID`, `FANTASYPROS_API_KEY` (optional),
-`WORKFLOW_PAT`. Repository variable `SEASON` sets the season (defaults to 2026).
+`WORKFLOW_PAT`.
+
+## The new season
+
+Nothing to change by hand. The newest season in `web/public/data/` is the
+current one (`ingest/season.py`). The next one starts on the first refresh after
+the finished season is published in full, ESPN has the league renewed with
+rosters and a schedule, and the NFL schedule is out (usually mid-May). Until
+then the finished season stays on show. If the first fetch of a new season
+fails, nothing of it is kept and the next refresh tries again.
+
+- February to August, the six-hourly run checks for a new season or a TWC App
+  change; otherwise it refreshes once every 25 days, because GitHub switches off
+  timers on a public repo after 60 days without a commit. Once the new season is
+  on show it refreshes every six hours.
+- A finished season's pages are only rebuilt when the raw cache holds everything
+  they were made from. Its badges, head-to-head and ownership are saved in
+  `frozen_history.json` and `frozen_ownership.json`, which the bot commits.
+- Rehearse it: `gh workflow run rehearse.yml` (`ingest/rehearse.py`). Publishes nothing.
+- The repository variable `SEASON` fixes the season by hand; leave it unset.
+- Still by hand each year: the draft results (`/admin/drafts`).
 
 Your local `ingest/.cache/` only updates when you build locally. To fetch the
 current season's raw data without rewriting site files, from `ingest/`:
@@ -166,6 +186,8 @@ league-hub/
 │   ├── trade_tool.py     local pick reassignment (/admin/trades now saves via GitHub)
 │   ├── tiebreak.py       ESPN standings tiebreak, shared
 │   ├── future_strength.py  two-years-out draft pick estimate
+│   ├── season.py         which season the site is on, when the next one starts
+│   ├── rehearse.py       plays the coming year forward on scratch copies
 │   ├── is_game_time.py   game-window guard for the refresh heartbeat
 │   ├── draft_tool.py     backs /admin/drafts
 │   ├── build.py          entrypoint — writes web/public/data/

@@ -79,7 +79,7 @@ def child(day: str, old: int, week: int, broken: bool, script: str, args: list[s
             if "record" in t:
                 w, pts = won.get(t["id"], (None, 0))
                 t["record"]["overall"].update(wins=int(w is True), losses=int(w is False), ties=0, pointsFor=pts, pointsAgainst=0)
-                t["record"]["division"].update(wins=0, losses=0, ties=0)
+                t["record"].get("division", {}).update(wins=0, losses=0, ties=0)
         if "status" in j:
             j["scoringPeriodId"] = week
             j["status"].update(currentMatchupPeriod=max(week, 1), latestScoringPeriod=week, previousSeasons=[*j["status"]["previousSeasons"], old])
@@ -119,7 +119,7 @@ def child(day: str, old: int, week: int, broken: bool, script: str, args: list[s
         return r.json()
     clock._get = via
     if Path(script).name == "season.py":            # run_path would load a second copy that asks ESPN for real
-        print("GATE", clock.worth_refreshing())
+        print("GATE", clock.worth_refreshing(), "NEXT", clock.next_ready())
         return
     sys.argv = [script, *args]
     runpy.run_path(script, run_name="__main__")
@@ -187,7 +187,10 @@ def main():
         return sorted(n for n in names if not ((x / n).exists() and (y / n).exists() and same(json.loads((x / n).read_text(encoding="utf-8")), json.loads((y / n).read_text(encoding="utf-8")))))
 
     def rolled(dst, label, weeks, before):
-        s, m = data(dst, "seasons.json"), data(dst, f"{new}/meta.json")
+        s = data(dst, "seasons.json")
+        if not (dst / f"web/public/data/{new}/meta.json").exists():
+            return check(f"{label}: {new} started: " + " | ".join(x for x in "".join(p.read_text(encoding="utf-8") for p in dst.glob("*.log")).splitlines() if "ERROR" in x or "NOT STARTED" in x)[:600], False)
+        m = data(dst, f"{new}/meta.json")
         check(f"{label}: opens on {new}, {len(s['seasons'])} seasons listed", s["default_season"] == new and [x["season"] for x in s["seasons"]] == list(range(new, 2011, -1)))
         check(f"{label}: {new} weeks played {m['completed_weeks']}, started {m['season_started']}", m["completed_weeks"] == weeks and m["season_started"] == bool(weeks))
         for y in (old, old - 1):
@@ -207,9 +210,9 @@ def main():
     check(f"March: stays on {old}, over, {len(m['completed_weeks'])} weeks", s["default_season"] == old and m["season_over"] and len(m["completed_weeks"]) == 17 and not (march / f"web/public/data/{new}").exists())
     check(f"March: {old - 1}'s pages unchanged", not changed(real, march, old - 1))
     check("March: next draft's order is set", {p["status"] for p in data(march, "pick_futures.json")["board"] if p["season"] == new} == {"projected"})
-    check("March: nothing to refresh next day", "GATE False" in run(march, f"{new}-03-11", script="season.py"))
+    check("March: nothing to refresh next day", "GATE False NEXT None" in run(march, f"{new}-03-11", script="season.py"))
     check("April: refreshed once a month", "GATE True" in run(march, f"{new}-04-10", script="season.py"))
-    check("July: refresh starts the new season", "GATE True" in run(march, f"{new}-07-15", script="season.py"))
+    check("July: refresh starts the new season", f"GATE True NEXT {new}" in run(march, f"{new}-07-15", script="season.py"))
 
     year, failed, empty = (copy(march, n) for n in ("year", "failed", "empty"))
     for d in (empty / "ingest/.cache").glob("20*"):

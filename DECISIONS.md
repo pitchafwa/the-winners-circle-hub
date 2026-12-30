@@ -21,6 +21,12 @@ is in [`BACKLOG.md`](BACKLOG.md).
 - **No concurrency limit on `refresh.yml`** (Tommy: keep live updating fast even
   if runs overlap). A very long game outside the window is accepted too.
 - Refresh windows running into NFL week 18 are fine.
+- **The season moves on by itself** (2026-12-30, `ingest/season.py`), once the
+  finished one is published in full and the new one has rosters, a league
+  schedule and the NFL schedule. Renewal alone (late March in 2026) isn't enough:
+  the page would show an empty season for weeks.
+- A season someone picked in the menu is forgotten when a new season starts, so
+  nobody stays stuck on last year.
 
 ## Standings, seeding and badges
 

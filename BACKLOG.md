@@ -71,8 +71,11 @@ Deleting the earlier trade changes nothing in the ledger
   doesn't, check that workflow.
 - Tokens that expire (dates unknown): the fine-grained token saved in the
   browser for trade entry, and the one in cron-job.org's request header.
-- Season rollover for 2027: set the `SEASON` repository variable; check
-  `config.py`'s default and the cron-job.org job (set to August through February).
+- Season rollover is automatic since 2026-12-30 (README, The new season). Still
+  worth a look: rehearse in spring, and in August that cron-job.org is firing again.
+- The saved KTC value archive is fetched once, on purpose (laptop copy ends 2026-09-01), so
+  trades after that and the 2027 draft are priced at current values. Not decided:
+  refresh it now and then.
 - Local branch `backup/local-trades-2026-10-06` holds trades Tommy planned to
   re-enter with the new page. Delete once Tommy agrees it isn't needed.
 

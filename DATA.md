@@ -46,7 +46,7 @@ General rules:
 
 ## `seasons.json`
 
-Index of built seasons. `default_season` is what the app opens on.
+Index of built seasons. `default_season` is what the app opens on (see README, The new season).
 `seasons[]`: `{season, name, completed_weeks (count), season_over, season_started}`.
 
 ## `{season}/meta.json`
@@ -870,7 +870,7 @@ scoped to the games that still counted.
 
 **Unlike `sim.json`/`sim_by_week.json`, this is NOT current-season-only.**
 It's written for every season that has real, week-level box-score data on
-file (2017 on — `HISTORICAL_BOXSCORE_YEARS` — plus the live current
+file (2017 on — `FIRST_BOXSCORE_YEAR` — plus the live current
 season once week 1 is decided), skipped only when a season genuinely has
 none (2012–2016, standings-only, same gap called out under `badges.json`
 above). `sim.json`'s current-season restriction exists because its
